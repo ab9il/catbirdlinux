@@ -169,7 +169,7 @@ log "Installing variant-specific packages..."
 # shellcheck source=/dev/null
 source /etc/os-release
 
-if [[ "${ID}" == "bazzite" || "${ID_LIKE}" == *"bazzite"* ]]; then
+if [[ "${ID:-}" == "bazzite" || "${ID_LIKE:-}" == *"bazzite"* ]]; then
     log "Bazzite variant detected — installing variant packages..."
     # we do all package installs in one rpm-ostree command
     # so that we create minimal layers in the final image
