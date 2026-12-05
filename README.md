@@ -52,7 +52,7 @@ sudo systemctl reboot
 ```
 3. Run the software installer which will pull in items from FlatHub, HomeBrew, and also set up a Python virtual environment:
 ```bash
-software-instaler.sh --catbird
+install-software.sh --catbird
 ```
 4. Allow time for your Homebrew and Flatpak apps to download and install.
 
