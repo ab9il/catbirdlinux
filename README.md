@@ -45,14 +45,16 @@ you so choose.
 ### Get this image by _rebasing:_
 **Note: image currently pinned to last working version.**
 1. Install Bluefin, Bazzite, Aurora, or any Universal Blue Linux system.
-2. Paste and execute this command in the terminal:
-
+2. Paste and execute these commands in the terminal:
 ```bash
 sudo bootc switch --transport registry ghcr.io/ab9il/catbirdlinux:latest
 sudo systemctl reboot
 ```
-
-3. Allow time for your Homebrew and Flatpak apps to download and install.
+3. Run the software installer which will pull in items from FlatHub, HomeBrew, and also set up a Python virtual environment:
+```bash
+software-instaler.sh --catbird
+```
+4. Allow time for your Homebrew and Flatpak apps to download and install.
 
 As your normal user, you can execute these as needed, in the terminal:
 
