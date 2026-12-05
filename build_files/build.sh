@@ -2,26 +2,218 @@
 
 set -ouex pipefail
 
+log() {
+    echo "=== $* ==="
+}
+
 # Copy the contents of system_files/ of the git repo to /
 cp -avf "/ctx/system_files"/. /
 
-### Install packages
+#######################################################################
+# Setup Repositories
+#######################################################################
 
-# Packages can be installed from any enabled yum repo on the image.
-# RPMfusion repos are available by default in ublue main images
-# List of rpmfusion packages can be found here:
-# https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
+log "Enable Copr repos..."
+COPR_REPOS=(
+    agriffis/neovim-nightly # neovim nightly builds
+    atim/starshipn          # starship
+    che/nerd-fonts          # nerd fonts and symbols
+    errornointernet/packages
+    heus-sueh/packages # for matugen/swww
+    leloubil/wl-clip-persist
+    lukasfr/ripgrep-all # ripgrep-all
+    tofik/sway
+    ulysg/xwayland-satellite
+)
 
-# this installs a package from fedora repos
-dnf5 install -y tmux
+for repo in "${COPR_REPOS[@]}"; do
+    # Try to enable the repo, but don't fail the build if it doesn't support this Fedora version
+    if ! dnf5 -y copr enable "$repo" 2>&1; then
+        log "Warning: Failed to enable COPR repo $repo (may not support Fedora $RELEASE)"
+    fi
+done
 
-# Use a COPR Example:
+#######################################################################
+## Install Copr Packages
+#######################################################################
+COPR_PKGS=(
+    neovim
+    python3-neovim
+    nerd-fonts
+    ripgrep-all
+    wl-clip-persist
+)
+
+dnf5 install --setopt=install_weak_deps=False -y \
+    "${COPR_PKGS[@]}"
+
+log "Disable Copr repos to get rid of clutter..."
+for repo in "${COPR_REPOS[@]}"; do
+    dnf5 -y copr disable "$repo"
+done
+
+#######################################################################
+## Install Non-Copr Packages
+#######################################################################
+
+# Note that these fedora font packages are preinstalled in the
+# bluefin-dx image, along with the SymbolsNerdFont which doesn't
+# have an associated fedora package:
 #
-# dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# Disable COPRs so they don't end up enabled on the final image:
-# dnf5 -y copr disable ublue-os/staging
+#   adobe-source-code-pro-fonts
+#   google-droid-sans-fonts
+#   google-noto-sans-cjk-fonts
+#   google-noto-color-emoji-fonts
+#   jetbrains-mono-fonts
+#
+# Because the nerd font symbols are mapped correctly, we can get
+# nerd font characters anywhere.
+FONTS=(
+    fira-code-fonts
+    fontawesome-fonts-all
+    google-noto-emoji-fonts
+    levien-inconsolata-fonts
+    mathjax-typewriter-fonts
+    overpass-fonts
+    overpass-mono-fonts
+    polarsys-b612-fonts
+    urw-base35-fonts
+)
 
-#### Example for enabling a System Unit File
+#######################################################################
+# Additional System Applications (not default in Bluefin)
+#######################################################################
 
-systemctl enable podman.socket
+ADDITIONAL_SYSTEM_APPS=(
+    aria2
+    bat
+    cliphist
+    distrobox
+    fuzzel
+    glow
+    pandoc
+    parallel
+    poppler
+    poppler-utils
+    ripgrep
+    sshuttle
+    tor
+    wl-clipboard
+    # --- software-defined-radio ---
+    hackrf
+    hackrf-devel
+    rtl-sdr
+    rtl-sdr-devel
+    SoapySDR
+    SoapySDR-devel
+    soapy-rtlsdr
+    soapy-uhd
+    texlive-collection-fontsrecommended
+    texlive-collection-xetex
+    texlive-latex
+    uhd
+    uhd-devel
+)
+
+#######################################################################
+# Supplemental Packages for the Niri Session
+#######################################################################
+SESSION_SUPP_PKGS=(
+    brightnessctl
+    ddcutil
+    grim
+    playerctl
+    slurp
+    upower
+    blueman
+    bluez
+    bluez-tools
+    gnome-bluetooth
+    gvfs
+    libgtop2
+    pamixer
+    pavucontrol
+    pipewire
+    playerctl
+    swappy
+    upower
+    wget2
+    wireplumber
+    xdg-desktop-portal-gnome
+    xdg-desktop-portal-gtk
+)
+
+#######################################################################
+# Niri
+#######################################################################
+NIRI_PKGS=(
+    niri
+    noctalia
+    sound-theme-freedesktop
+    xwayland-satellite
+)
+
+#######################################################################
+# Variant-specific additions
+#######################################################################
+
+VARIANTS_APPS=(
+    toolbox
+    qt5ct
+    qt6ct
+)
+
+# On Bazzite variants, toolbox may have been removed by the base image.
+# Re-install it so it is always available on Bazzite builds.
+log "Installing variant-specific packages..."
+# shellcheck source=/dev/null
+source /etc/os-release
+
+if [[ "${ID}" == "bazzite" || "${ID_LIKE}" == *"bazzite"* ]]; then
+    log "Bazzite variant detected — installing variant packages..."
+    # we do all package installs in one rpm-ostree command
+    # so that we create minimal layers in the final image
+    dnf5 install --skip-broken --setopt=install_weak_deps=False -y \
+        "${FONTS[@]}" \
+        "${NIRI_PKGS[@]}" \
+        "${ADDITIONAL_SYSTEM_APPS[@]}" \
+        "${SESSION_SUPP_PKGS[@]}" \
+        "${VARIANTS_APPS[@]}"
+else
+    log "Non-Bazzite variant — skipping variant packages."
+    log "Bazzite variant detected — installing variant packages..."
+    # we do all package installs in one rpm-ostree command
+    # so that we create minimal layers in the final image
+    dnf5 install --setopt=install_weak_deps=False -y \
+        "${FONTS[@]}" \
+        "${NIRI_PKGS[@]}" \
+        "${ADDITIONAL_SYSTEM_APPS[@]}" \
+        "${SESSION_SUPP_PKGS[@]}"
+fi
+
+# Packages to exclude - common to all versions
+EXCLUDED_PACKAGES=(
+    cosign
+    fedora-bookmarks
+    fedora-chromium-config
+    fedora-chromium-config-gnome
+    firefox
+    firefox-langpacks
+    gnome-extensions-app
+    gnome-shell-extension-background-logo
+    gnome-software
+    gnome-software-rpm-ostree
+    gnome-terminal-nautilus
+    podman-docker
+    yelp
+)
+
+# Remove excluded packages if they are installed
+if [[ "${#EXCLUDED_PACKAGES[@]}" -gt 0 ]]; then
+    readarray -t INSTALLED_EXCLUDED < <(rpm -qa --queryformat='%{NAME}\n' "${EXCLUDED_PACKAGES[@]}" 2>/dev/null || true)
+    if [[ "${#INSTALLED_EXCLUDED[@]}" -gt 0 ]]; then
+        dnf5 -y remove "${INSTALLED_EXCLUDED[@]}"
+    else
+        echo "No excluded packages found to remove."
+    fi
+fi

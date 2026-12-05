@@ -1,0 +1,16 @@
+{
+  "baseFontSize": 15,
+  "translucency": false,
+  "cssTheme": "Catppuccin",
+  "enabledCssSnippets": [
+    "dark-graphite-pie",
+    "fonts"
+  ],
+  "accentColor": "",
+  "monospaceFontFamily": "Source Code Pro",
+  "textFontFamily": "Liberation Sans",
+  "interfaceFontFamily": "Liberation Sans",
+  "baseFontSizeAction": true,
+  "theme": "obsidian",
+  "showRibbon": true
+}

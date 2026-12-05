@@ -1,356 +1,192 @@
-# image-template
+<div align="center">
 
-This repository is meant to be a template for building your own custom [bootc](https://github.com/bootc-dev/bootc) image. This template is the recommended way to make customizations to any image published by the Universal Blue Project.
+# 🌊 Catbird Linux
 
-# Community
+## General Purpose Computing, Deshittified
 
-If you have questions about this template after following the instructions, try the following spaces:
-- [Universal Blue Forums](https://universal-blue.discourse.group/)
-- [Universal Blue Discord](https://discord.gg/8RZGC3uFzA)
-- [bootc discussion forums](https://github.com/bootc-dev/bootc/discussions) - This is not an Universal Blue managed space, but is an excellent resource if you run into issues with building bootc images.
+</div>
 
-# How to Use
+### Project Status
 
-To get started on your first bootc image, simply read and follow the steps in the next few headings.
-If you prefer instructions in video form, TesterTech created an excellent tutorial, embedded below.
+1. This repository is still under construction!
+2. A rebuild of the template is currently in progress.
 
-[![Video Tutorial](https://img.youtube.com/vi/IxBl11Zmq5w/0.jpg)](https://www.youtube.com/watch?v=IxBl11Zmq5wE)
+### 📖 About this New Way of Building an Operating System
 
-## Step 0: Prerequisites
+Catbird Linux is now adopting atomic / image-based architecture! It comes to
+you as a bootc operating system image, assembled similarly to Bluefin and Bazzite,
+using shared OCI layers. It is practically unbreakable, since the system core
+is built and tested here in the cloud, before deployed to you, while your userpace
+applications are separately built, tested, and maintained.
 
-These steps assume you have the following:
-- A Github Account
-- A machine running a bootc image (e.g. Bazzite, Bluefin, Aurora, or Fedora Atomic)
-- Experience installing and using CLI programs
+Catbird Linux no longer packs as many tools into the initial download, so you can get
+up and going faster. You also have tremendous freedom in the applications you install,
+including Podman / Docker containers from any of the popular Linux distributions. With
+containers, you can run a mix of apps from various distributions, and even Windows, if
+you so choose.
 
-## Step 1: Preparing the Template
+**In other words, you can now run just about anything imaginable.**
 
-### Step 1a: Copying the Template
+<div align="center">
 
-Select `Use this Template` on this page. You can set the name and description of your repository to whatever you would like, but all other settings should be left untouched.
+[![Catbird Linux is now image based.](https://github.com/ab9il/AB9IL/raw/master/catbirdlinux-v4.jpg)]()
 
-Once you have finished copying the template, you need to enable the Github Actions workflows for your new repository.
-To enable the workflows, go to the `Actions` tab of the new repository and click the button to enable workflows.
+</div>
 
-### Step 1b: Cloning the New Repository
+### ✨ What Makes this System Different?
 
-Here I will defer to the much superior GitHub documentation on the matter. You can use whichever method is easiest.
-[GitHub Documentation](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
+- 🐧 **Fedora Linux Core:** This base image uses [Fedora Silverblue](https://fedoraproject.org/atomic-desktops/silverblue/).
+- 🚀 **Enhancements from Project Bluefin:** Cloud-ready builds and deployment pipeline of [Project Bluefin](https://docs.projectbluefin.io/).
+- 🌀 **Scrollable Tiling**: Navigate windows on an infinite horizontal ribbon using Niri, augmented by the [Noctalia](https://github.com/noctalia-dev/noctalia) desktop shell.
+- 🛡️ **Frequent Security & Atomic Upgrades**: Images are rebuilt daily, pulling the latest upstream updates and packages. Updates apply atomically in the background.
 
-Once you have the repository on your local drive, proceed to the next step.
+---
 
-## Step 2: Initial Setup
-
-### Step 2a: Creating a Cosign Key
-
-Container signing is important for end-user security and is enabled on all Universal Blue images. By default the image builds *will fail* if you don't.
-
-First, install the [cosign CLI tool](https://edu.chainguard.dev/open-source/sigstore/cosign/how-to-install-cosign/#installing-cosign-with-the-cosign-binary)
-With the cosign tool installed, run inside your repo folder:
-
-```bash
-COSIGN_PASSWORD="" cosign generate-key-pair
-```
-
-The signing key will be used in GitHub Actions and will not work if it is password protected.
-
-> [!WARNING]
-> Be careful to *never* accidentally commit `cosign.key` into your git repo. If this key goes out to the public, the security of your repository is compromised.
-
-Next, you need to add the key to GitHub. This makes use of GitHub's secret signing system.
-
-<details>
-    <summary>Using the Github Web Interface (preferred)</summary>
-
-Go to your repository settings, under `Secrets and Variables` -> `Actions`
-![image](https://user-images.githubusercontent.com/1264109/216735595-0ecf1b66-b9ee-439e-87d7-c8cc43c2110a.png)
-Add a new secret and name it `SIGNING_SECRET`, then paste the contents of `cosign.key` into the secret and save it. Make sure it's the .key file and not the .pub file. Once done, it should look like this:
-![image](https://user-images.githubusercontent.com/1264109/216735690-2d19271f-cee2-45ac-a039-23e6a4c16b34.png)
-</details>
-<details>
-<summary>Using the Github CLI</summary>
-
-If you have the `github-cli` installed, run:
+### Get this image by _rebasing:_
+**Note: image currently pinned to last working version.**
+1. Install Bluefin, Bazzite, Aurora, or any Universal Blue Linux system.
+2. Paste and execute this command in the terminal:
 
 ```bash
-gh secret set SIGNING_SECRET < cosign.key
-```
-</details>
-
-### Step 2b: Choosing Your Base Image
-
-To choose a base image, simply modify the line in the container file starting with `FROM`. This will be the image your image derives from, and is your starting point for modifications.
-For a base image, you can choose any of the Universal Blue images or start from a Fedora Atomic system. Below this paragraph is a dropdown with a non-exhaustive list of potential base images.
-
-<details>
-    <summary>Base Images</summary>
-
-- Bazzite: `ghcr.io/ublue-os/bazzite:stable`
-- Aurora: `ghcr.io/ublue-os/aurora:stable`
-- Bluefin: `ghcr.io/ublue-os/bluefin:stable`
-- Universal Blue Base: `ghcr.io/ublue-os/base-main:latest`
-- Fedora: `quay.io/fedora/fedora-bootc:44`
-
-You can find more Universal Blue images on the [packages page](https://github.com/orgs/ublue-os/packages).
-</details>
-
-If you don't know which image to pick, choosing the one your system is currently on is the best bet for a smooth transition. To find out what image your system currently uses, run the following command:
-```bash
-sudo bootc status
-```
-This will show you all the info you need to know about your current image. The image you are currently on is displayed after `Booted image:`. Paste that information after the `FROM` statement in the Containerfile to set it as your base image.
-
-### Adding NVIDIA drivers
-
-The standalone `base-nvidia`, `silverblue-nvidia`, and `kinoite-nvidia` images have been retired following [ublue-os/main#927](https://github.com/ublue-os/main/issues/927). To add NVIDIA drivers to your own image, use the installer included in [akmods](https://github.com/ublue-os/akmods).
-
-For Silverblue on Fedora 44, keep the `ctx` stage in your `Containerfile` and replace the default Bazzite `FROM` line with:
-
-```dockerfile
-FROM ghcr.io/ublue-os/akmods-nvidia-open:main-44 AS nvidia-akmods
-FROM ghcr.io/ublue-os/silverblue-main:44
+sudo bootc switch --transport registry ghcr.io/ab9il/catbirdlinux:latest
+sudo systemctl reboot
 ```
 
-Add the NVIDIA RPM mount to the existing `RUN` instruction:
+3. Allow time for your Homebrew and Flatpak apps to download and install.
 
-```dockerfile
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/log \
-    --mount=type=tmpfs,dst=/tmp \
-    --mount=type=bind,from=nvidia-akmods,source=/rpms,target=/tmp/akmods-rpms \
-    /ctx/build.sh
-```
-
-Then add this to the end of `build_files/build.sh` to install the drivers and rebuild the initramfs:
+As your normal user, you can execute these as needed, in the terminal:
 
 ```bash
-IMAGE_NAME=silverblue /tmp/akmods-rpms/ublue-os/nvidia-install.sh
-
-KERNEL_VERSION="$(rpm -q --queryformat='%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)"
-export DRACUT_NO_XATTR=1
-dracut --no-hostonly --kver "$KERNEL_VERSION" --reproducible --add ostree \
-    -f "/usr/lib/modules/$KERNEL_VERSION/initramfs.img"
-chmod 0600 "/usr/lib/modules/$KERNEL_VERSION/initramfs.img"
+ujust install-default-apps    # Homebrew: the default Brewfile
+ujust install-dev-tools       # Homebrew: the development Brewfile
+ujust configure-dev-groups    # add yourself to docker and libvirt
+ujust install-config          # re-apply the image defaults, backing up yours
 ```
 
-The base and akmods images must use the same Fedora release and exact kernel version. This example is for Universal Blue `*-main` images, not bases that already include NVIDIA drivers or use a custom kernel.
+First boot unpacks Homebrew and installs the default Flatpaks; both need a
+network connection. Check them with `systemctl status brew-setup.service` and
+`systemctl status flatpak-preinstall.service`.
 
-Check [akmods hardware support](https://github.com/ublue-os/akmods#nvidia-hardware-support) before choosing a driver variant. With Secure Boot enabled, run `ujust enroll-secure-boot-key` on the installed system and complete enrollment at reboot.
+### Switch back / Rollback
 
-### Step 2c: Changing Names
-
-Change the `IMAGE_NAME` and `REPO_ORGANIZATION` variable inside the `image-template.env`
-
-To commit and push all the files changed and added in step 2 into your Github repository:
+To revert to your previous image at any time:
 ```bash
-git add Containerfile image-template.env cosign.pub
-git commit -m "Initial Setup"
-git push
-```
-Once pushed, go look at the Actions tab on your Github repository's page.  The green checkmark should be showing on the top commit, which means your new image is ready!
-
-## Step 3: Switch to Your Image
-
-From your bootc system, run the following command substituting in your Github username and image name where noted.
-```bash
-sudo bootc switch ghcr.io/<username>/<image_name>
-```
-This should queue your image for the next reboot, which you can do immediately after the command finishes. You have officially set up your custom image! See the following section for an explanation of the important parts of the template for customization.
-
-# Repository Contents
-
-## Containerfile
-
-The [Containerfile](./Containerfile) defines the operations used to customize the selected image.This file is the entrypoint for your image build, and works exactly like a regular podman Containerfile. For reference, please see the [Podman Documentation](https://docs.podman.io/en/latest/Introduction.html).
-
-## build.sh
-
-The [build.sh](./build_files/build.sh) file is called from your Containerfile. It is the best place to install new packages or make any other customization to your system. There are customization examples contained within it for your perusal.
-
-## build.yml
-
-The [build.yml](./.github/workflows/build.yml) Github Actions workflow creates your custom OCI image and publishes it to the Github Container Registry (GHCR). By default, the image name will match the Github repository name.
-
-# Building Disk Images
-
-This template provides an out of the box workflow for creating disk images (ISO, qcow, raw) for your custom OCI image which can be used to directly install onto your machines.
-
-This template provides a way to upload the disk images that is generated from the workflow to a S3 bucket. The disk images will also be available as an artifact from the job, if you wish to use an alternate provider. To upload to S3 we use [rclone](https://rclone.org/) which is able to use [many S3 providers](https://rclone.org/s3/).
-
-## Setting Up ISO Builds
-
-The [build-disk.yml](./.github/workflows/build-disk.yml) Github Actions workflow creates a disk image from your OCI image by utilizing the [bootc-image-builder](https://osbuild.org/docs/bootc/). In order to use this workflow you must complete the following steps:
-
-1. Modify `disk_config/iso.toml` to point to your custom container image before generating an ISO image.
-2. If you changed your image name from the default in `build.yml` then in the `build-disk.yml` file edit the `IMAGE_REGISTRY`, `IMAGE_NAME` and `DEFAULT_TAG` environment variables with the correct values. If you did not make changes, skip this step.
-3. Finally, if you want to upload your disk images to S3 then you will need to add your S3 configuration to the repository's Action secrets. This can be found by going to your repository settings, under `Secrets and Variables` -> `Actions`. You will need to add the following
-  - `S3_PROVIDER` - Must match one of the values from the [supported list](https://rclone.org/s3/)
-  - `S3_BUCKET_NAME` - Your unique bucket name
-  - `S3_ACCESS_KEY_ID` - It is recommended that you make a separate key just for this workflow
-  - `S3_SECRET_ACCESS_KEY` - See above.
-  - `S3_REGION` - The region your bucket lives in. If you do not know then set this value to `auto`.
-  - `S3_ENDPOINT` - This value will be specific to the bucket as well.
-
-Once the workflow is done, you'll find the disk images either in your S3 bucket or as part of the summary under `Artifacts` after the workflow is completed.
-
-# Artifacthub
-
-This template comes with the necessary tooling to index your image on [artifacthub.io](https://artifacthub.io). Use the `artifacthub-repo.yml` file at the root to verify yourself as the publisher. This is important to you for a few reasons:
-
-- The value of artifacthub is it's one place for people to index their custom images, and since we depend on each other to learn, it helps grow the community. 
-- You get to see your pet project listed with the other cool projects in Cloud Native.
-- Since the site puts your README front and center, it's a good way to learn how to write a good README, learn some marketing, finding your audience, etc. 
-
-[Discussion Thread](https://universal-blue.discourse.group/t/listing-your-custom-image-on-artifacthub/6446)
-
-# Justfile Documentation
-
-The `Justfile` contains various commands and configurations for building and managing container images and virtual machine images using Podman and other utilities. It is also used inside Github Actions.
-
-## Required Utilities
-
-Container build:
-- [just](https://just.systems/man/en/introduction.html)
-- [podman](https://docs.podman.io/en/latest)
-- [jq](https://jqlang.org)
-
-These are usually preinstalled on Universal Blue's Bootc Images.
-
-Linting:
-- shfmt
-- shellcheck
-
-## Environment Variables
-
-These are all sourced from the `image-template.env` file.
-
-- `image_name`: The name of the image (default: "image-template").
-- `default_tag`: The default tag for the image (default: "latest").
-- `bib_image`: The Bootc Image Builder (BIB) image (default: "quay.io/centos-bootc/bootc-image-builder:latest").
-
-## Building The Image
-
-All these recipes will work (with default values) without supplying any arguments to them, e.g. `just build`
-
-### `just build`
-
-Builds a container image using Podman.
-
-```bash
-just build $target_image $tag
+sudo bootc rollback
 ```
 
-Arguments:
-- `$target_image`: The tag you want to apply to the image (default: `$image_name`).
-- `$tag`: The tag for the image (default: `$default_tag`).
+---
 
-### Rechunking
-We can flatten the layers of container images to make sure there isn't a single huge layer when your image gets published.
-This does not make your image faster to download, just provides better resumability.
+### 🪟 Niri & Noctalia
 
-#### `just ostree-rechunk`
-Rechunks the existing Image with [rpm-ostree](https://coreos.github.io/rpm-ostree/build-chunked-oci/)
+[**Niri**](https://github.com/YaLTeR/niri) abandons the standard grid layout for a scrollable horizontal workspace. Windows never shrink uncontrollably; instead, they tile into columns that you can scroll through effortlessly.
 
-```bash
-just ostree-rechunk $target_image $tag
+To make the system immediately usable, `Catbird Linux` pairs Niri with **Noctalia**, a dedicated desktop shell providing:
+- An integrated status bar
+- Launcher / app switcher
+- Native workspace overview for the scrolling layout
+
+---
+
+### 🏗️ Under the Hood
+
+#### Repository Structure
+
+```text
+catbirdlinux/
+├── Containerfile           # Image definitions pulling from uBlue base images
+├── Justfile                # Management of image build and maintenance tasks
+├── build_files/
+│   └── build.sh            # Injects packages, configs, and COPR repos
+├── system_files/
+│   └── /etc, /usr...       # Injects files and configurations
+├── .github/workflows/      # CI that builds images daily and on-push
+└── disk_config/            # build-time metadata for drive and iso creation
+└── docs/                   # documentation
 ```
 
-#### `just rechunk`
-Rechunks the existing Image with [chunkah](https://github.com/coreos/chunkah), this is probably gonna be the default here at some point, try it out, it's cool.
+#### Image Authenticity and Signing
 
-```bash
-just rechunk $target_image $tag
-```
+Images are signed and authenticated using a Cosign key associated with this repository.
 
-### Switching to the locally built image for testing
+### Customizations
 
-The image has to be in the containers-storage owned by root, to be able to rebase to it, see the `_rootful_load_image` recipe.
+This image is based on [Project Bluefin](https://projectbluefin.io), built from the Universal Blue image template, and includes these customizations:
 
-`sudo just build` and `sudo just ostree-rechunk` builds directly as root and allows you to skip the transfer to the root containers-storage.
+#### Added Applications (Runtime):
 
-You can rebase to all the images that are in your containers-storage:
+- **CLI tools (Homebrew)**:
+  - Extra bling and conveniences for the Bash shell
+  - Cosign (authentication keys for git, etc.)
+  - Fzf / Ripgrep / terminal based search tools
+  - Tor (The Onion Router)
+  - Lazygit (git content manager)
+  - Lf (file manager)
+  - Neovim (text / code editor)
+  - Sshuttle (ssh based tunneling / VPN)
+  - Uv (Python manager)
+- **GUI apps (Flatpak)**:
+  - Audacity (audio editor)
+  - Bazaar (Flatpak manager)
+  - Bleachbit (system cleaner)
+  - Bottles (run Windows apps)
+  - Brave (web browser)
+   - DistroShelf (container manager)
+  - Filezilla (ftp client)
+  - GIMP (image editor)
+  - LibreOffice (office suite)
+  - Obsidian (Markdown based note-taking)
+  - Shotcut (video editor)
+  - Transmission (bit torrent client)
+  - VLC (media player)
+  - Zathura (PDF reader)
 
-```
-sudo podman image list --filter=label=containers.bootc=1
-```
+#### Removed or Disabled
 
-See [man bootc switch](https://bootc.dev/bootc/man/bootc-switch.8.html) for more info.
+- Firefox (web browser)
 
-```
-sudo bootc switch --transport containers-storage localhost/myimage:latest
-```
+#### Configuration Changes
 
-and reboot your system!
+- **Desktop Environment:**
+  - Niri Scrolling Window Manager with Noctalia.
+- **Software Defined Radio (SDR) Hardware Drivers:**
+  - hackrf
+  - hackrf-devel
+  - rtl-sdr
+  - rtl-sdr-devel
+  - SoapySDR
+  - SoapySDR-devel
+  - soapy-rtlsdr
+  - soapy-uhd
+  - uhd (You still need to install a binary for your uhd radio.)
+  - uhd-devel
+- **Timekeeing:** Extra Chrony settings for tighter NTP clock sync.
 
-## Building and Running Virtual Machines and ISOs
 
-The below commands all build QCOW2 images. To produce or use a different type of image, substitute in the command with that type in the place of `qcow2`. The available types are `qcow2`, `iso`, and `raw`.
+_Last updated: [2026-11-09]_
 
-### `just build-qcow2`
+### History
 
-Builds a QCOW2 virtual machine image.
+The Project began in 2019 as "Pemmican Linux" for web scraping and data science. It encompassed several successive respins of Linux Mint, Ubuntu, and Debian, and expanded in scope to include web development and media creation tools. Original distribution was via bit torrents and traditional iso files. It carried tools useful for data science, open source intelligence gathering, and creating multimedia content.
 
-```bash
-just build-qcow2 $target_image $tag
-```
+This is the fourth generation of Catbird Linux. Since adopting image-based Linux architecture and containerized / universal application packaging, it is a system which can truly operate on the frontiers of general purpose computing. The system is now distributed as a lightweight bootc image, and users install whatever software they want via Flatpaks, AppImages, Homebrew, or Docker images.
 
-### `just rebuild-qcow2`
+### 🤝 Community & Support
 
-Rebuilds a QCOW2 virtual machine image.
+Built with ❤️ on top of [Universal Blue](https://universal-blue.org) and [Bluefin](https://projectbluefin.io).
 
-```bash
-just rebuild-vm $target_image $tag
-```
+- 💬 [Universal Blue Forums](https://universal-blue.discourse.group/)
+- 💬 [Universal Blue Discord](https://discord.gg/WEu6BdFEtp)
+- 📖 [Bluefin Discussions](https://github.com/ublue-os/bluefin/discussions)
+- 📖 [Bootc Discussions](https://github.com/bootc-dev/bootc/discussions)
+- 📖 [Book: The Era of Atomic Linux](https://skywavelinux.com/atomic-linux)
 
-### `just run-vm-qcow2`
+### Learn More
 
-Runs a virtual machine from a QCOW2 image.
+- [Universal Blue](https://universal-blue.org/)
+- [bootc](https://containers.github.io/bootc/)
+- [Project Bluefin contributing guide](https://docs.projectbluefin.io/contributing/)
 
-```bash
-just run-vm-qcow2 $target_image $tag
-```
+### Contributing
 
-### `just spawn-vm`
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Runs a virtual machine using systemd-vmspawn.
-
-```bash
-just spawn-vm rebuild="0" type="qcow2" ram="6G"
-```
-
-## File Management
-
-### `just check`
-
-Checks the syntax of all `.just` files and the `Justfile`.
-
-### `just fix`
-
-Fixes the syntax of all `.just` files and the `Justfile`.
-
-### `just clean`
-
-Cleans the repository by removing build artifacts.
-
-### `just lint`
-
-Runs shell check on all Bash scripts.
-
-### `just format`
-
-Runs shfmt on all Bash scripts.
-
-## Additional resources
-
-For additional driver support, ublue maintains a set of scripts and container images available at [ublue-akmod](https://github.com/ublue-os/akmods). These images include the necessary scripts to install multiple kernel drivers within the container (Nvidia, OpenRazer, Framework...). The documentation provides guidance on how to properly integrate these drivers into your container image.
-
-## Community Examples
-
-These are images derived from this template (or similar enough to this template). Reference them when building your image!
-
-- [m2Giles' OS](https://github.com/m2giles/m2os)
-- [bOS](https://github.com/bsherman/bos)
-- [Homer](https://github.com/bketelsen/homer/)
-- [Amy OS](https://github.com/astrovm/amyos)
-- [VeneOS](https://github.com/Venefilyn/veneos)
