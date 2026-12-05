@@ -91,7 +91,6 @@ ADDITIONAL_SYSTEM_APPS=(
     distrobox
     fuzzel
     glow
-    pandoc
     parallel
     poppler
     poppler-utils
