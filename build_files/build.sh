@@ -16,7 +16,6 @@ cp -avf "/ctx/system_files"/. /
 log "Enable Copr repos..."
 COPR_REPOS=(
     agriffis/neovim-nightly # neovim nightly builds
-    atim/starshipn          # starship
     che/nerd-fonts          # nerd fonts and symbols
     errornointernet/packages
     heus-sueh/packages # for matugen/swww
@@ -44,6 +43,7 @@ COPR_PKGS=(
     wl-clip-persist
 )
 
+log "Installing Copr packages..."
 dnf5 install --setopt=install_weak_deps=False -y \
     "${COPR_PKGS[@]}"
 
@@ -191,6 +191,7 @@ else
         "${SESSION_SUPP_PKGS[@]}"
 fi
 
+log "Removing excluded packages..."
 # Packages to exclude - common to all versions
 EXCLUDED_PACKAGES=(
     cosign
@@ -217,3 +218,30 @@ if [[ "${#EXCLUDED_PACKAGES[@]}" -gt 0 ]]; then
         echo "No excluded packages found to remove."
     fi
 fi
+
+###############################################################################
+# Install Starship
+###############################################################################
+# Upstream's recommended install for Linux is its own installer, not a
+# package manager; the popular atim/starship COPR is not affiliated with the
+# project and lags releases.
+
+log "Installing starship..."
+STARSHIP_INSTALLER="$(mktemp)"
+trap 'rm -f -- "${STARSHIP_INSTALLER}"' EXIT
+
+curl --fail --retry 3 --silent --show-error --location \
+    --proto '=https' --proto-redir '=https' \
+    --output "${STARSHIP_INSTALLER}" \
+    https://starship.rs/install.sh
+
+sh "${STARSHIP_INSTALLER}" --yes \
+    --bin-dir /usr/local/bin \
+    --platform unknown-linux-gnu \
+    --arch x86_64 \
+    --version v1.22.0
+
+test -x /usr/local/bin/starship
+/usr/local/bin/starship --version >/dev/null
+
+log "Package installation complete..."
