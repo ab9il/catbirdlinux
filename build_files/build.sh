@@ -10,7 +10,7 @@ log() {
 cp -avf "/ctx/system_files"/. /
 
 #######################################################################
-# Setup Repositories
+## Install Copr Packages
 #######################################################################
 
 log "Enable Copr repos..."
@@ -32,9 +32,6 @@ for repo in "${COPR_REPOS[@]}"; do
     fi
 done
 
-#######################################################################
-## Install Copr Packages
-#######################################################################
 COPR_PKGS=(
     neovim
     python3-neovim
@@ -121,9 +118,7 @@ SESSION_SUPP_PKGS=(
     brightnessctl
     ddcutil
     grim
-    playerctl
     slurp
-    upower
     blueman
     bluez
     bluez-tools
@@ -180,7 +175,6 @@ if [[ "${ID:-}" == "bazzite" || "${ID_LIKE:-}" == *"bazzite"* ]]; then
         "${VARIANTS_APPS[@]}"
 else
     log "Non-Bazzite variant — skipping variant packages."
-    log "Bazzite variant detected — installing variant packages..."
     # we do all package installs in one rpm-ostree command
     # so that we create minimal layers in the final image
     dnf5 install --setopt=install_weak_deps=False -y \
@@ -229,19 +223,18 @@ log "Installing starship..."
 STARSHIP_INSTALLER="$(mktemp)"
 trap 'rm -f -- "${STARSHIP_INSTALLER}"' EXIT
 
-mkdir -p /usr/local/bin
 curl --fail --retry 3 --silent --show-error --location \
     --proto '=https' --proto-redir '=https' \
     --output "${STARSHIP_INSTALLER}" \
     https://starship.rs/install.sh
 
 sh "${STARSHIP_INSTALLER}" --yes \
-    --bin-dir /usr/local/bin \
+    --bin-dir /usr/bin \
     --platform unknown-linux-gnu \
     --arch x86_64 \
     --version v1.22.0
 
-test -x /usr/local/bin/starship
-/usr/local/bin/starship --version >/dev/null
+test -x /usr/bin/starship
+/usr/bin/starship --version >/dev/null
 
 log "Package installation complete..."
