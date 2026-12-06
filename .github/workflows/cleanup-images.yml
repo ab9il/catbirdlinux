@@ -1,0 +1,35 @@
+name: Cleanup Old Images
+
+on:
+  schedule:
+    - cron: "0 0 * * 0" # Weekly on Sunday at midnight UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+
+jobs:
+  prune-old-images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Resolve package name
+        id: package
+        shell: bash
+        run: |
+          name="${{ github.event.repository.name }}"
+          echo "name=${name,,}" >> "${GITHUB_OUTPUT}"
+
+      - name: Cleanup old images
+        uses: projectbluefin/actions/bootc-build/ghcr-cleanup@c2fbf14d383ff29cf59df824255956cb72279a15 # v1
+        with:
+          packages: ${{ steps.package.outputs.name }}
+          older-than: 3 days
+          keep-n-tagged: 7
+          keep-n-untagged: 7
+          github-token: ${{ secrets.GITHUB_TOKEN }}
