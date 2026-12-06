@@ -229,6 +229,7 @@ log "Installing starship..."
 STARSHIP_INSTALLER="$(mktemp)"
 trap 'rm -f -- "${STARSHIP_INSTALLER}"' EXIT
 
+mkdir -p /usr/local/bin
 curl --fail --retry 3 --silent --show-error --location \
     --proto '=https' --proto-redir '=https' \
     --output "${STARSHIP_INSTALLER}" \
