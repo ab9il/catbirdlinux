@@ -94,11 +94,11 @@ Options:    --catbird     Install packages for Catbird Linux.
 
 }
 
-# create a Python virtual environment
-[ -d "$HOME/.local/venv" ] || mkdir "$HOME"/.local/venv
-uv venv "$HOME"/.local/venv
-
 getpip() {
+    # create a Python virtual environment
+    [ -d "$HOME/.local/venv" ] || mkdir "$HOME"/.local/venv
+    uv venv "$HOME"/.local/venv
+    # get Python packages
     source "$HOME"/.local/venv/bin/activate
     for item in "${PIP_ITEMS[@]}"; do
         uv pip install "$item"
@@ -109,15 +109,17 @@ getpip() {
 case "$1" in
 "--catbird")
     FLAT_DEFAULT+=$FLAT_CATBIRD
+    getflat
+    getbrew
+    getpip
     ;;
 "--skywave")
     FLAT_DEFAULT+=$FLAT_SKYWAVE
+    getflat
+    getbrew
+    getpip
     ;;
 *)
     showhelp
     ;;
 esac
-
-getflat
-getbrew
-getpip
