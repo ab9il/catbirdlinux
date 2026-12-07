@@ -117,6 +117,8 @@ ADDITIONAL_SYSTEM_APPS=(
 SESSION_SUPP_PKGS=(
     brightnessctl
     ddcutil
+    gnome-keyring
+    gnome-keyring-pam
     grim
     slurp
     blueman
@@ -141,8 +143,10 @@ SESSION_SUPP_PKGS=(
 # Niri
 #######################################################################
 NIRI_PKGS=(
+    greetd
     niri
     noctalia
+    noctalia-greeter
     sound-theme-freedesktop
     xwayland-satellite
 )
@@ -238,3 +242,44 @@ test -x /usr/bin/starship
 /usr/bin/starship --version >/dev/null
 
 log "Package installation complete..."
+
+###############################################################################
+# Set up the greeter
+###############################################################################
+systemctl enable greetd.service
+systemctl set-default graphical.target
+
+mkdir -p /etc/greetd
+cat >/etc/greetd/config.toml <<'EOF'
+# Written during the image build. Replaced on every image update.
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/bin/noctalia-greeter-session"
+user = "greetd"
+EOF
+
+mkdir -p /etc/pam.d
+cat >/etc/pam.d/greetd <<'EOF'
+# Written during the image build. Replaced on every image update.
+# Replaces vendor default on every build.
+auth     optional      pam_gnome_keyring.so
+auth     required      pam_env.so
+auth     sufficient    pam_unix.so try_first_pass likeauth nullok
+auth     required      pam_deny.so
+account  sufficient    pam_permit.so
+session  optional      pam_gnome_keyring.so auto_start
+session  required      pam_limits.so
+session  required      pam_systemd.so
+session  optional      pam_permit.so
+EOF
+
+# test for account exieting at build time
+getent passwd greeter >/dev/null || {
+    echo "greeter user missing"
+    exit 1
+}
+
+# test for Niri session existence
+test -f /usr/share/wayland-sessions/niri.desktop
