@@ -127,10 +127,12 @@ SESSION_SUPP_PKGS=(
     gnome-bluetooth
     gvfs
     libgtop2
+    nautilus
     pamixer
     pavucontrol
     pipewire
     playerctl
+    ptyxis
     swappy
     upower
     wget2
@@ -143,6 +145,8 @@ SESSION_SUPP_PKGS=(
 # Niri
 #######################################################################
 NIRI_PKGS=(
+    adw-gtk3-theme
+    gcr
     greetd
     niri
     noctalia
