@@ -281,6 +281,9 @@ EOF
 systemctl enable greetd.service
 systemctl set-default graphical.target
 
+log "Creating greeter system user..."
+systemd-sysusers /usr/lib/sysusers.d/greeter.conf
+
 # test for account exieting at build time
 getent passwd greeter >/dev/null || {
     echo "greeter user missing"
