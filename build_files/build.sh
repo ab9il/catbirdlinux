@@ -20,6 +20,7 @@ COPR_REPOS=(
     errornointernet/packages
     heus-sueh/packages # for matugen/swww
     leloubil/wl-clip-persist
+    lionheartp/Hyprland # noctalia-git and noctalia-greeter-git
     lukasfr/ripgrep-all # ripgrep-all
     tofik/sway
     ulysg/xwayland-satellite
@@ -34,6 +35,8 @@ done
 
 COPR_PKGS=(
     neovim
+    noctalia-git
+    noctalia-greeter-git
     python3-neovim
     nerd-fonts
     ripgrep-all
@@ -149,8 +152,6 @@ NIRI_PKGS=(
     gcr
     greetd
     niri
-    noctalia
-    noctalia-greeter
     sound-theme-freedesktop
     xwayland-satellite
 )
@@ -250,9 +251,6 @@ log "Package installation complete..."
 ###############################################################################
 # Set up the greeter
 ###############################################################################
-systemctl enable greetd.service
-systemctl set-default graphical.target
-
 mkdir -p /etc/greetd
 cat >/etc/greetd/config.toml <<'EOF'
 # Written during the image build. Replaced on every image update.
@@ -260,8 +258,8 @@ cat >/etc/greetd/config.toml <<'EOF'
 vt = 1
 
 [default_session]
-command = "/usr/bin/noctalia-greeter-session"
-user = "greetd"
+command = "/usr/bin/noctalia-greeter-session -- --session niri"
+user = "greeter"
 EOF
 
 mkdir -p /etc/pam.d
@@ -278,6 +276,10 @@ session  required      pam_limits.so
 session  required      pam_systemd.so
 session  optional      pam_permit.so
 EOF
+
+# enable the greeter
+systemctl enable greetd.service
+systemctl set-default graphical.target
 
 # test for account exieting at build time
 getent passwd greeter >/dev/null || {
