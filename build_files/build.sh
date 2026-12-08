@@ -9,6 +9,10 @@ log() {
 # Copy the contents of system_files/ of the git repo to /
 cp -avf "/ctx/system_files"/. /
 
+# Get the Fedora version
+source /etc/os-release
+RELEASE="${VERSION_ID:-unknown}"
+
 #######################################################################
 ## Install Copr Packages
 #######################################################################
