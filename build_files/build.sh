@@ -206,6 +206,7 @@ EXCLUDED_PACKAGES=(
     fedora-chromium-config-gnome
     firefox
     firefox-langpacks
+    gdm
     gnome-extensions-app
     gnome-shell-extension-background-logo
     gnome-software

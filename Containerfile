@@ -4,8 +4,7 @@ COPY build_files /
 COPY system_files /system_files
 
 # Base Image
-FROM quay.io/fedora-ostree-desktops/silverblue:44@sha256:a5c66b20145222395ed98737cc9b515cfdda711ba1f3e00b54a2da9dce935fb0
-
+FROM ghcr.io/ublue-os/base-main:44
 ## Other possible base images include:
 # FROM ghcr.io/ublue-os/bazzite:testing
 # FROM ghcr.io/ublue-os/aurora:stable
