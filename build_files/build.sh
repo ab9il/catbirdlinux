@@ -124,8 +124,6 @@ ADDITIONAL_SYSTEM_APPS=(
 SESSION_SUPP_PKGS=(
     brightnessctl
     ddcutil
-    gnome-keyring
-    gnome-keyring-pam
     grim
     slurp
     blueman
@@ -135,6 +133,8 @@ SESSION_SUPP_PKGS=(
     gvfs
     libgtop2
     nautilus
+    oo7-daemon
+    pam_oo7
     pamixer
     pavucontrol
     pipewire
@@ -267,24 +267,27 @@ command = "/usr/bin/noctalia-greeter-session -- --session niri"
 user = "greeter"
 EOF
 
-mkdir -p /etc/pam.d
-cat >/etc/pam.d/greetd <<'EOF'
-# Written during the image build. Replaced on every image update.
-# Replaces vendor default on every build.
-auth     optional      pam_gnome_keyring.so
-auth     required      pam_env.so
-auth     sufficient    pam_unix.so try_first_pass likeauth nullok
-auth     required      pam_deny.so
-account  sufficient    pam_permit.so
-session  optional      pam_gnome_keyring.so auto_start
-session  required      pam_limits.so
-session  required      pam_systemd.so
-session  optional      pam_permit.so
-EOF
+# mkdir -p /etc/pam.d
+# cat >/etc/pam.d/greetd <<'EOF'
+# # Written during the image build. Replaced on every image update.
+# # Replaces vendor default on every build.
+# auth     optional      pam_gnome_keyring.so
+# auth     required      pam_env.so
+# auth     sufficient    pam_unix.so try_first_pass likeauth nullok
+# auth     required      pam_deny.so
+# account  sufficient    pam_permit.so
+# session  optional      pam_gnome_keyring.so auto_start
+# session  required      pam_limits.so
+# session  required      pam_systemd.so
+# session  optional      pam_permit.so
+# EOF
 
 # enable the greeter
 systemctl enable greetd.service
 systemctl set-default graphical.target
+
+# enable oo7 daemon
+systemctl --global enable oo7-daemon.service
 
 log "Creating greeter system user..."
 systemd-sysusers /usr/lib/sysusers.d/greeter.conf
