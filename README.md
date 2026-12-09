@@ -6,11 +6,6 @@
 
 </div>
 
-### Project Status
-
-1. This repository is still under construction!
-2. A rebuild of the template is currently in progress.
-
 ### 📖 About this New Way of Building an Operating System
 
 Catbird Linux is now adopting atomic / image-based architecture! It comes to
