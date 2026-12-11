@@ -16,9 +16,9 @@ OPTION2="Stop Streaming"
 OPTION3="Edit Station List"
 OPTIONS="$OPTION1\n$OPTION2\n$OPTION3"
 FZF_COMMAND1='fzf --layout=reverse --header=Select:'
-FUZZEL_COMMAND1='fuzzel -d -w 50 -l 3 -p Select'
+FUZZEL_COMMAND1='fuzzel -d -w 60 -l 3 -p Select'
 FZF_COMMAND2='fzf --layout=reverse --header=Select:'
-FUZZEL_COMMAND2='fuzzel -d -p Select'
+FUZZEL_COMMAND2='fuzzel -d -w 60 -p Select'
 FZF_COMMAND3="$EDITOR $STREAMS_FILE"
 FUZZEL_COMMAND3="ptyxis --new-window -e $EDITOR $STREAMS_FILE"
 

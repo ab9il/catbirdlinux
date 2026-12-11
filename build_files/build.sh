@@ -267,21 +267,6 @@ command = "/usr/bin/noctalia-greeter-session -- --session niri"
 user = "greeter"
 EOF
 
-# mkdir -p /etc/pam.d
-# cat >/etc/pam.d/greetd <<'EOF'
-# # Written during the image build. Replaced on every image update.
-# # Replaces vendor default on every build.
-# auth     optional      pam_gnome_keyring.so
-# auth     required      pam_env.so
-# auth     sufficient    pam_unix.so try_first_pass likeauth nullok
-# auth     required      pam_deny.so
-# account  sufficient    pam_permit.so
-# session  optional      pam_gnome_keyring.so auto_start
-# session  required      pam_limits.so
-# session  required      pam_systemd.so
-# session  optional      pam_permit.so
-# EOF
-
 # enable the greeter
 systemctl enable greetd.service
 systemctl set-default graphical.target
