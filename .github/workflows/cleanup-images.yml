@@ -29,7 +29,7 @@ jobs:
         uses: projectbluefin/actions/bootc-build/ghcr-cleanup@ffd2dd0d00f3e11e3920bfbc4b0b2213041a5f15 # v1
         with:
           packages: ${{ steps.package.outputs.name }}
-          older-than: 3 days
+          older-than: 90 days
           keep-n-tagged: 7
           keep-n-untagged: 7
           github-token: ${{ secrets.GITHUB_TOKEN }}
